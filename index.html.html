@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDDO Restaurant | Heritage Meets Modern Craving</title>
+    
+    <!-- Fonts: Playfair Display for elegance, Outfit for modern clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        iddo: {
+                            dark: '#111111',
+                            light: '#FAFAFA',
+                            gold: '#D4AF37',
+                            accent: '#8B4513', // Warm earthy tone for traditional
+                            green: '#2E8B57', // For fasting/vegan indicators
+                        }
+                    },
+                    boxShadow: {
+                        '3d': '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 15px rgba(212, 175, 55, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            background-color: #111111;
+            color: #FAFAFA;
+            overflow-x: hidden;
+        }
+
+        /* 3D Tilt Card Base */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: transform 0.1s ease;
+        }
+        
+        .tilt-content {
+            transform: translateZ(50px); /* Pushes content forward in 3D space */
+        }
+
+        /* Hero 3D Canvas */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .glass-nav {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Fasting Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2E8B57;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #2E8B57;
+        }
+        
+        /* Fade transition for menu items */
+        .menu-grid-fade-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .menu-grid-fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 300ms, transform 300ms;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, #D4AF37, #FFF8DC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="antialiased font-sans selection:bg-iddo-gold selection:text-iddo-dark">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div class="flex-shrink-0 cursor-pointer">
+                    <!-- Text Logo (could be replaced with SVG) -->
+                    <h1 class="font-serif text-3xl font-bold tracking-widest text-white">
+                        IDD<span class="text-iddo-gold">O</span>
+                    </h1>
+                </div>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#" class="text-gray-300 hover:text-iddo-gold transition text-sm uppercase tracking-wider">Home</a>
+                    <a href="#concept" class="text-gray-300 hover:text-iddo-gold transition text-sm uppercase tracking-wider">Experience</a>
+                    <a href="#highlight" class="text-gray-300 hover:text-iddo-gold transition text-sm uppercase tracking-wider">Menu Highlights</a>
+                    <a href="#contact" class="px-5 py-2 border border-iddo-gold text-iddo-gold hover:bg-iddo-gold hover:text-iddo-dark transition rounded-full text-sm uppercase tracking-wider font-medium">Find Us</a>
+                </div>
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-iddo-dark border-b border-gray-800 absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block px-3 py-2 text-base font-medium text-white hover:text-iddo-gold">Home</a>
+                <a href="#concept" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-iddo-gold">Experience</a>
+                <a href="#highlight" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-iddo-gold">Menu Highlights</a>
+                <a href="#contact" class="block px-3 py-2 text-base font-medium text-iddo-gold">Find Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- 3D Canvas Background -->
+        <canvas id="hero-canvas"></canvas>
+        
+        <!-- Gradient Overlay for readability -->
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-iddo-dark/50 to-iddo-dark z-10"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-20 text-center px-4 max-w-4xl mx-auto mt-16">
+            <span class="block text-iddo-gold font-medium tracking-[0.2em] uppercase text-sm mb-6 animate-fade-in-up">Welcome to IDDO</span>
+            <h2 class="font-serif text-5xl md:text-7xl font-bold leading-tight mb-12">
+                A Harmony of <br>
+                <span class="gradient-text italic">Heritage & Modern Taste</span>
+            </h2>
+            <p class="text-gray-300 text-lg md:text-xl mb-16 max-w-2xl mx-auto font-light leading-relaxed">
+                From rich traditional platters to artisan pizzas and gourmet burgers. Experience a space where diverse cravings are met with uncompromising quality.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <a href="#highlight" class="w-full sm:w-auto px-8 py-4 bg-iddo-gold text-iddo-dark rounded-full font-medium hover:bg-yellow-500 transition transform hover:scale-105 shadow-lg shadow-iddo-gold/20">
+                    Explore Menu
+                </a>
+                <a href="#contact" class="w-full sm:w-auto px-8 py-4 bg-transparent border border-white/30 text-white rounded-full font-medium hover:bg-white hover:text-iddo-dark transition">
+                    Find Us
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- The Concept Split (The Pivot Block) -->
+    <section id="concept" class="py-24 relative z-20 bg-iddo-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h3 class="font-serif text-3xl md:text-4xl font-bold text-white mb-4">Two Culinary Worlds. One Table.</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto">At IDDO, we believe a group should never have to compromise. We meticulously craft both traditional Ethiopian classics and modern casual favorites.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                <!-- Traditional Card (3D Tilt) -->
+                <div class="tilt-card group relative h-[500px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl">
+                    <div class="absolute inset-0 bg-black">
+                        <!-- Authentic Traditional Food Image -->
+                        <img src="image_a2d28b.jpg" alt="Traditional Food" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 group-hover:scale-110 transition duration-700">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    <div class="tilt-content absolute bottom-0 left-0 p-8 w-full">
+                        <span class="inline-block px-3 py-1 bg-iddo-accent/80 text-white text-xs uppercase tracking-widest rounded-full mb-3 backdrop-blur-sm">Heritage</span>
+                        <h4 class="font-serif text-3xl font-bold text-white mb-2">Traditional Classics</h4>
+                        <p class="text-gray-300 text-sm mb-4">Rich, slow-simmered wots, vibrant fasting platters, and authentic spices honoring our roots.</p>
+                        <div class="flex items-center text-iddo-gold text-sm font-medium">
+                            Discover Tradition <span class="ml-2 transform group-hover:translate-x-2 transition">→</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Card (3D Tilt) -->
+                <div class="tilt-card group relative h-[500px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl">
+                    <div class="absolute inset-0 bg-black">
+                        <!-- High quality Unsplash placeholder for Modern Food -->
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=80" alt="Modern Food" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 group-hover:scale-110 transition duration-700">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    <div class="tilt-content absolute bottom-0 left-0 p-8 w-full">
+                        <span class="inline-block px-3 py-1 bg-blue-900/80 text-white text-xs uppercase tracking-widest rounded-full mb-3 backdrop-blur-sm">Contemporary</span>
+                        <h4 class="font-serif text-3xl font-bold text-white mb-2">Modern Casual</h4>
+                        <p class="text-gray-300 text-sm mb-4">Gourmet house-ground burgers, artisan pizzas, and crisp fresh salads for the modern craving.</p>
+                        <div class="flex items-center text-iddo-gold text-sm font-medium">
+                            Explore Modern <span class="ml-2 transform group-hover:translate-x-2 transition">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynamic Fasting Toggle/Highlight -->
+    <section id="highlight" class="py-24 bg-[#161616] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div class="max-w-xl mb-6 md:mb-0">
+                    <h3 class="font-serif text-3xl md:text-4xl font-bold text-white mb-4">What's Cooking Today</h3>
+                    <p class="text-gray-400">Navigate our diverse menu instantly. Whether you are observing fasting seasons or craving a hearty meal, we have you covered.</p>
+                </div>
+                
+                <!-- Toggle Switch -->
+                <div class="flex items-center space-x-4 bg-black/40 p-2 rounded-full border border-white/10">
+                    <span id="label-fasting" class="text-iddo-green font-medium text-sm transition-colors duration-300">🌱 Fasting</span>
+                    
+                    <div class="relative inline-block w-14 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="menu-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-iddo-dark appearance-none cursor-pointer z-10 top-1 left-1 transition-all duration-300"/>
+                        <label for="menu-toggle" class="toggle-label block overflow-hidden h-8 rounded-full bg-gray-700 cursor-pointer transition-colors duration-300"></label>
+                    </div>
+                    
+                    <span id="label-nonfasting" class="text-gray-500 font-medium text-sm transition-colors duration-300">🥩 Non-Fasting</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Menu Grid Container -->
+            <div id="dynamic-menu-container" class="grid grid-cols-1 md:grid-cols-3 gap-8 transition-opacity duration-300">
+                <!-- Content injected via JavaScript -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="inline-flex items-center text-gray-300 hover:text-iddo-gold transition border-b border-iddo-gold/30 hover:border-iddo-gold pb-1">
+                    View Full Digital Menu →
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- The IDDO Experience & Social Proof -->
+    <section class="py-24 relative overflow-hidden">
+        <!-- Parallax Background Element -->
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80')] bg-fixed bg-cover bg-center opacity-10"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Experience Text -->
+            <div class="text-center max-w-3xl mx-auto mb-20">
+                <span class="text-iddo-gold text-sm tracking-widest uppercase mb-2 block">The Vibe</span>
+                <h3 class="font-serif text-3xl md:text-5xl font-bold text-white mb-6">A Space Designed for Connection</h3>
+                <p class="text-gray-300 text-lg leading-relaxed">
+                    At IDDO, we pair our diverse menu with an uncompromising commitment to quality. From sourcing local spices for our traditional dishes to utilizing premium, fresh ingredients for our western favorites, every plate is prepared in a clean, welcoming environment perfect for gatherings large and small.
+                </p>
+            </div>
+
+            <!-- Social Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="aspect-square rounded-xl overflow-hidden relative group">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80" alt="Fresh Salad" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 124</span>
+                    </div>
+                </div>
+                <div class="aspect-square rounded-xl overflow-hidden relative group">
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80" alt="Artisan Pizza" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 208</span>
+                    </div>
+                </div>
+                <div class="aspect-square rounded-xl overflow-hidden relative group md:col-span-2 md:row-span-2">
+                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80" alt="Restaurant Interior" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white font-serif text-2xl">@IDDORestaurant</span>
+                    </div>
+                </div>
+                <div class="aspect-square rounded-xl overflow-hidden relative group">
+                    <img src="https://images.unsplash.com/photo-1572656631837-76884639942a?auto=format&fit=crop&w=500&q=80" alt="Traditional Platter" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 315</span>
+                    </div>
+                </div>
+                <div class="aspect-square rounded-xl overflow-hidden relative group">
+                    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80" alt="Gourmet Burger" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="text-white">❤️ 189</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Immediate Utility Block -->
+    <footer id="contact" class="bg-black py-16 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                
+                <!-- Contact Info -->
+                <div>
+                    <h2 class="font-serif text-3xl font-bold text-white mb-8">Visit Us</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-white/5 p-3 rounded-full text-iddo-gold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-medium mb-1">Location</h4>
+                                <a href="https://maps.google.com/?q=Garad+Mall,+Bole+Wolo+Sefer,+Addis+Ababa" target="_blank" class="text-gray-400 hover:text-iddo-gold transition block">Bole Wolo Sefer<br>Next to Garad Mall<br>Addis Ababa</a>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-white/5 p-3 rounded-full text-iddo-gold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-medium mb-1">Phone</h4>
+                                <a href="tel:+251987222226" class="text-gray-400 hover:text-iddo-gold transition text-xl">0987222226</a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-white/5 p-3 rounded-full text-iddo-gold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-medium mb-1">Hours <span class="ml-2 text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full border border-green-500/30">Open Now</span></h4>
+                                <p class="text-gray-400">Monday - Sunday<br>11:00 AM - 10:00 PM</p>
+                            </div>
+                        </div>
+
+                        <!-- Social Media Links -->
+                        <div class="flex items-start space-x-4">
+                            <div class="bg-white/5 p-3 rounded-full text-iddo-gold">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-white font-medium mb-2">Follow Us</h4>
+                                <div class="flex flex-col space-y-3">
+                                    <a href="https://instagram.com/iddo_11" target="_blank" class="text-gray-400 hover:text-iddo-gold transition flex items-center group">
+                                        <svg class="w-5 h-5 mr-3 group-hover:text-pink-500 transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.7-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                                        @iddo_11
+                                    </a>
+                                    <a href="https://tiktok.com/@iddo" target="_blank" class="text-gray-400 hover:text-iddo-gold transition flex items-center group">
+                                        <svg class="w-5 h-5 mr-3 group-hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                                        @iddo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subtle Decorative Map Placeholder -->
+                <a href="https://maps.google.com/?q=Garad+Mall,+Bole+Wolo+Sefer,+Addis+Ababa" target="_blank" class="block relative h-80 rounded-2xl overflow-hidden bg-[#1a1a1a] border border-white/10 group cursor-pointer">
+                    <!-- Simulated elegant map background using an image, would be replaced by styled Google Map -->
+                    <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" alt="Map View" class="w-full h-full object-cover opacity-30 grayscale group-hover:opacity-50 group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="bg-iddo-dark/90 backdrop-blur border border-iddo-gold/30 px-6 py-3 rounded-full text-white font-medium flex items-center shadow-2xl">
+                            <svg class="w-5 h-5 text-iddo-gold mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
+                            Get Directions
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="mt-16 pt-8 border-t border-white/10 text-center flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 IDDO Restaurant. All rights reserved.</p>
+                <div class="space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts for Interactivity -->
+    <script>
+        // --- Navigation Scroll Effect ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass-nav');
+            } else {
+                navbar.classList.remove('glass-nav');
+            }
+        });
+
+        // --- Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- 3D Card Tilt Effect (Vanilla JS implementation of tilt) ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; // x position within the element.
+                const y = e.clientY - rect.top;  // y position within the element.
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max rotation 10deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+                card.style.transition = 'transform 0.5s ease';
+            });
+            
+            card.addEventListener('mouseenter', () => {
+                card.style.transition = 'none'; // Remove transition for instant tracking
+            });
+        });
+
+        // --- Dynamic Fasting Menu Data ---
+        const fastingMenu = [
+            { title: "IDDO Combo Fasting", desc: "Shiro, kidney beans fitfit, tomato salad, suf fitfit, ater kik wott, and more served with Injera.", price: "1550 Birr", tag: "🌱 Fasting", img: "image_a2d247.jpg" },
+            { title: "Shiro (ሽሮ)", desc: "Chickpea stew with traditional spices served with Ethiopian flat bread (Injera).", price: "590 Birr", tag: "🌱 Fasting", img: "image_a26930.jpg" },
+            { title: "Vegetable Wrap", desc: "Mixed market vegetables mix with mustard served with potato fries.", price: "560 Birr", tag: "🌱 Fasting", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80" }
+        ];
+
+        const nonFastingMenu = [
+            { title: "Chiqina Tibs", desc: "Beef fillet, onion, tomato, chili, local butter, served with Ethiopian flat bread (Injera).", price: "980 Birr", tag: "🥩 Heritage", img: "https://images.unsplash.com/photo-1548943487-a2e4e43b4859?auto=format&fit=crop&w=400&q=80" },
+            { title: "IDDO Classic Burger", desc: "Burger pate, fried chicken, egg, served with French fries.", price: "1320 Birr", tag: "🍔 Modern", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80" },
+            { title: "IDDO Special Pizza", desc: "Mozzarella, minced meat, chicken, olive, mushroom, salami, pineapple.", price: "1100 Birr", tag: "🍕 Pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" }
+        ];
+
+        const menuContainer = document.getElementById('dynamic-menu-container');
+        const toggleBtn = document.getElementById('menu-toggle');
+        const lblFasting = document.getElementById('label-fasting');
+        const lblNonFasting = document.getElementById('label-nonfasting');
+
+        function renderMenu(isNonFasting) {
+            const data = isNonFasting ? nonFastingMenu : fastingMenu;
+            
+            // Fade out
+            menuContainer.style.opacity = 0;
+            
+            setTimeout(() => {
+                menuContainer.innerHTML = '';
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    const isFastingTag = item.tag.includes('🌱');
+                    const tagClass = isFastingTag ? 'bg-iddo-green/20 text-iddo-green border-iddo-green/30' : 'bg-red-500/20 text-red-400 border-red-500/30';
+                    
+                    card.className = 'bg-[#1a1a1a] rounded-xl overflow-hidden border border-white/5 hover:border-iddo-gold/30 transition duration-300 group';
+                    card.innerHTML = `
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="${item.img}" alt="${item.title}" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+                            <div class="absolute top-3 right-3 bg-black/80 backdrop-blur px-3 py-1 rounded-full border ${tagClass} text-xs font-medium">
+                                ${item.tag}
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-serif text-xl font-bold text-white">${item.title}</h4>
+                                <span class="text-iddo-gold font-medium whitespace-nowrap ml-2">${item.price}</span>
+                            </div>
+                            <p class="text-gray-400 text-sm">${item.desc}</p>
+                        </div>
+                    `;
+                    menuContainer.appendChild(card);
+                });
+                
+                // Update Labels
+                if (isNonFasting) {
+                    lblFasting.classList.replace('text-iddo-green', 'text-gray-500');
+                    lblNonFasting.classList.replace('text-gray-500', 'text-white');
+                } else {
+                    lblFasting.classList.replace('text-gray-500', 'text-iddo-green');
+                    lblNonFasting.classList.replace('text-white', 'text-gray-500');
+                }
+
+                // Fade in
+                menuContainer.style.opacity = 1;
+            }, 300); // match transition duration
+        }
+
+        toggleBtn.addEventListener('change', (e) => {
+            renderMenu(e.target.checked);
+        });
+
+        // Initial render (Fasting by default as requested in prompt "highlights fasting")
+        renderMenu(false);
+
+
+        // --- Three.js 3D Background Setup ---
+        window.onload = function() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Particles Geometry to simulate elegant "spices" or "atmosphere"
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorsArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i+=3) {
+                // Position (Spread out)
+                posArray[i] = (Math.random() - 0.5) * 10;
+                posArray[i+1] = (Math.random() - 0.5) * 10;
+                posArray[i+2] = (Math.random() - 0.5) * 10;
+
+                // Color variation (Golden / Warm earthy tones)
+                const colorType = Math.random();
+                if(colorType > 0.5) {
+                    // Gold
+                    colorsArray[i] = 0.83; // R
+                    colorsArray[i+1] = 0.68; // G
+                    colorsArray[i+2] = 0.21; // B
+                } else {
+                    // Warm Orange/Brown
+                    colorsArray[i] = 0.54; 
+                    colorsArray[i+1] = 0.27; 
+                    colorsArray[i+2] = 0.07; 
+                }
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorsArray, 3));
+
+            // Custom elegant material
+            const material = new THREE.PointsMaterial({
+                size: 0.02,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, material);
+            scene.add(particlesMesh);
+
+            // Add some slow moving glowing orbs for depth
+            const sphereGeo = new THREE.IcosahedronGeometry(1, 1);
+            const sphereMat = new THREE.MeshBasicMaterial({ color: 0xD4AF37, wireframe: true, transparent: true, opacity: 0.05 });
+            const sphere1 = new THREE.Mesh(sphereGeo, sphereMat);
+            sphere1.scale.set(2, 2, 2);
+            sphere1.position.set(-2, 0, -3);
+            scene.add(sphere1);
+
+            const sphere2 = new THREE.Mesh(sphereGeo, sphereMat);
+            sphere2.scale.set(3, 3, 3);
+            sphere2.position.set(2, 1, -5);
+            scene.add(sphere2);
+
+            camera.position.z = 3;
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) - 0.5;
+                mouseY = (event.clientY / window.innerHeight) - 0.5;
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate particles slowly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+                
+                // Rotate Orbs
+                sphere1.rotation.y += 0.002;
+                sphere1.rotation.x += 0.001;
+                sphere2.rotation.y -= 0.001;
+                sphere2.rotation.z += 0.002;
+
+                // Mouse parallax effect
+                camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+    </script>
+</body>
+</html>
